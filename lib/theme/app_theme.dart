@@ -51,13 +51,13 @@ ThemeData buildAppTheme() {
       backgroundColor: Colors.white,
       elevation: 0,
       indicatorColor: AppColors.mint,
-      labelTextStyle: MaterialStateProperty.resolveWith(
+      labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontSize: 12,
-          fontWeight: states.contains(MaterialState.selected)
+          fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
-          color: states.contains(MaterialState.selected)
+          color: states.contains(WidgetState.selected)
               ? AppColors.tealDark
               : AppColors.muted,
         ),

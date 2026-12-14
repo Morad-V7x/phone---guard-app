@@ -126,7 +126,7 @@ class _ProtectionHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: (isEnabled ? AppColors.teal : Colors.black).withOpacity(0.16),
+            color: (isEnabled ? AppColors.teal : Colors.black).withValues(alpha: 0.16),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -141,7 +141,7 @@ class _ProtectionHero extends StatelessWidget {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.16),
+                  color: Colors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(17),
                 ),
                 child: Icon(
@@ -155,9 +155,9 @@ class _ProtectionHero extends StatelessWidget {
                 value: isEnabled,
                 onChanged: onToggle,
                 activeColor: Colors.white,
-                activeTrackColor: Colors.white.withOpacity(0.34),
+                activeTrackColor: Colors.white.withValues(alpha: 0.34),
                 inactiveThumbColor: Colors.white,
-                inactiveTrackColor: Colors.white.withOpacity(0.25),
+                inactiveTrackColor: Colors.white.withValues(alpha: 0.25),
               ),
             ],
           ),
@@ -176,7 +176,7 @@ class _ProtectionHero extends StatelessWidget {
                 ? 'كل إعدادات الحراسة الأساسية جاهزة للمراجعة.'
                 : 'فعّل الحراسة لمتابعة الحالة والتنبيهات من مكان واحد.',
             style: TextStyle(
-              color: Colors.white.withOpacity(0.82),
+              color: Colors.white.withValues(alpha: 0.82),
               fontSize: 13,
               height: 1.5,
             ),
