@@ -84,8 +84,8 @@ class _AppShellState extends State<AppShell> {
               label: 'نظرة عامة',
             ),
             const NavigationDestination(
-              icon: const Icon(Icons.shield_outlined),
-              selectedIcon: const Icon(Icons.shield_rounded),
+              icon: Icon(Icons.shield_outlined),
+              selectedIcon: Icon(Icons.shield_rounded),
               label: 'الحراسة',
             ),
             NavigationDestination(
