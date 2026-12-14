@@ -1,0 +1,53 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_guard/models/security_alert.dart';
+import 'package:phone_guard/state/guard_controller.dart';
+
+void main() {
+  group('GuardController', () {
+    test('starts with an enabled guard and seeded alerts', () {
+      final controller = GuardController();
+
+      expect(controller.isGuardEnabled, isTrue);
+      expect(controller.alerts, isNotEmpty);
+      expect(controller.unreadCount, greaterThan(0));
+
+      controller.dispose();
+    });
+
+    test('can toggle guard state without losing alerts', () {
+      final controller = GuardController();
+      final initialCount = controller.alerts.length;
+
+      controller.setGuardEnabled(false);
+
+      expect(controller.isGuardEnabled, isFalse);
+      expect(controller.alerts.length, initialCount);
+
+      controller.dispose();
+    });
+
+    test('adds a clearly marked simulated alert', () {
+      final controller = GuardController();
+      final initialCount = controller.alerts.length;
+
+      controller.addTestAlert();
+
+      expect(controller.alerts.length, initialCount + 1);
+      expect(controller.alerts.first.isSimulation, isTrue);
+      expect(controller.alerts.first.severity, AlertSeverity.critical);
+
+      controller.dispose();
+    });
+
+    test('marks every alert as read', () {
+      final controller = GuardController();
+
+      controller.markAllAsRead();
+
+      expect(controller.unreadCount, 0);
+      expect(controller.alerts.every((alert) => alert.isRead), isTrue);
+
+      controller.dispose();
+    });
+  });
+}
