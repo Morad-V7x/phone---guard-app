@@ -55,12 +55,12 @@ class AlertsScreen extends StatelessWidget {
               if (controller.alerts.isEmpty)
                 const _EmptyAlerts()
               else
-                ...controller.alerts.map(
-                  (alert) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _AlertCard(alert: alert),
+                  ...controller.alerts.map(
+                    (alert) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                    child: _AlertCard(alert: alert, controller: controller),
+                    ),
                   ),
-                ),
               const SizedBox(height: 6),
               const _SimulationNote(),
             ],
@@ -135,9 +135,10 @@ class _SummaryChip extends StatelessWidget {
 }
 
 class _AlertCard extends StatelessWidget {
-  const _AlertCard({required this.alert});
+  const _AlertCard({required this.alert, required this.controller});
 
   final SecurityAlert alert;
+  final GuardController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -172,6 +173,7 @@ class _AlertCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4),
           child: Text('${alert.description}\n${_relativeTime(alert.createdAt)}'),
         ),
+        onTap: () => controller.markAsRead(alert),
       ),
     );
   }

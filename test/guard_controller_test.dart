@@ -49,5 +49,19 @@ void main() {
 
       controller.dispose();
     });
+
+    test('marks a single alert as read without changing the alert list', () {
+      final controller = GuardController();
+      final alert = controller.latestAlert!;
+      final initialCount = controller.alerts.length;
+
+      controller.markAsRead(alert);
+
+      expect(alert.isRead, isTrue);
+      expect(controller.alerts.length, initialCount);
+      expect(controller.latestAlert, same(alert));
+
+      controller.dispose();
+    });
   });
 }

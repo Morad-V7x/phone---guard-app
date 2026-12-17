@@ -39,6 +39,8 @@ class GuardController extends ChangeNotifier {
       .where((alert) => alert.severity == AlertSeverity.critical)
       .length;
 
+  SecurityAlert? get latestAlert => _alerts.isEmpty ? null : _alerts.first;
+
   void setGuardEnabled(bool value) {
     if (_isGuardEnabled == value) return;
     _isGuardEnabled = value;
@@ -64,9 +66,16 @@ class GuardController extends ChangeNotifier {
   }
 
   void markAllAsRead() {
+    if (unreadCount == 0) return;
     for (final alert in _alerts) {
       alert.isRead = true;
     }
+    notifyListeners();
+  }
+
+  void markAsRead(SecurityAlert alert) {
+    if (alert.isRead) return;
+    alert.isRead = true;
     notifyListeners();
   }
 

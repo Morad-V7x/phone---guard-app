@@ -207,7 +207,20 @@ class _RecentActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alert = controller.alerts.first;
+    final alert = controller.latestAlert;
+    if (alert == null) {
+      return Card(
+        child: ListTile(
+          leading: const CircleAvatar(
+            backgroundColor: AppColors.mint,
+            foregroundColor: AppColors.tealDark,
+            child: Icon(Icons.check_rounded),
+          ),
+          title: const Text('لا يوجد نشاط بعد'),
+          subtitle: const Text('ستظهر آخر المستجدات هنا عند توفرها.'),
+        ),
+      );
+    }
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -222,6 +235,7 @@ class _RecentActivityCard extends StatelessWidget {
           child: Text(alert.description, maxLines: 2, overflow: TextOverflow.ellipsis),
         ),
         trailing: const Icon(Icons.chevron_left_rounded, color: AppColors.muted),
+        onTap: () => controller.markAsRead(alert),
       ),
     );
   }
