@@ -5,13 +5,40 @@ import '../state/guard_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 
-class AlertsScreen extends StatelessWidget {
+enum AlertFilter { all, unread, critical }
+
+class AlertsScreen extends StatefulWidget {
   const AlertsScreen({required this.controller, super.key});
 
   final GuardController controller;
 
   @override
+  State<AlertsScreen> createState() => _AlertsScreenState();
+}
+
+class _AlertsScreenState extends State<AlertsScreen> {
+  AlertFilter _selectedFilter = AlertFilter.all;
+
+  GuardController get controller => widget.controller;
+
+  List<SecurityAlert> _visibleAlerts() {
+    switch (_selectedFilter) {
+      case AlertFilter.all:
+        return controller.alerts;
+      case AlertFilter.unread:
+        return controller.alerts.where((alert) => !alert.isRead).toList();
+      case AlertFilter.critical:
+        return controller.alerts
+            .where((alert) => alert.severity == AlertSeverity.critical)
+            .toList();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final visibleAlerts = _visibleAlerts();
+    final hasActiveFilter = _selectedFilter != AlertFilter.all;
+
     return ListView(
       padding: const EdgeInsets.only(bottom: 28),
       children: [
@@ -21,13 +48,31 @@ class AlertsScreen extends StatelessWidget {
           subtitle: controller.unreadCount == 0
               ? 'كل التنبيهات تمت مراجعتها.'
               : 'لديك ${controller.unreadCount} تنبيه غير مقروء.',
-          trailing: controller.unreadCount > 0
-              ? IconButton(
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (controller.unreadCount > 0)
+                IconButton(
                   tooltip: 'تحديد الكل كمقروء',
                   onPressed: controller.markAllAsRead,
                   icon: const Icon(Icons.done_all_rounded),
-                )
-              : null,
+                ),
+              if (controller.simulationCount > 0)
+                IconButton(
+                  tooltip: 'حذف التنبيهات التجريبية',
+                  onPressed: () {
+                    controller.clearSimulationAlerts();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('تم حذف التنبيهات التجريبية فقط.'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                ),
+            ],
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -37,12 +82,54 @@ class AlertsScreen extends StatelessWidget {
               const SizedBox(height: 18),
               Align(
                 alignment: Alignment.centerRight,
+                child: SectionTitle(
+                  title: 'عرض السجل',
+                  action: Text(
+                    '${visibleAlerts.length} تنبيه',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _FilterChip(
+                      label: 'الكل',
+                      icon: Icons.list_alt_rounded,
+                      selected: _selectedFilter == AlertFilter.all,
+                      onSelected: () => _selectFilter(AlertFilter.all),
+                    ),
+                    _FilterChip(
+                      label: 'غير مقروء',
+                      icon: Icons.mark_email_unread_outlined,
+                      selected: _selectedFilter == AlertFilter.unread,
+                      onSelected: () => _selectFilter(AlertFilter.unread),
+                    ),
+                    _FilterChip(
+                      label: 'حرج',
+                      icon: Icons.priority_high_rounded,
+                      selected: _selectedFilter == AlertFilter.critical,
+                      onSelected: () => _selectFilter(AlertFilter.critical),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Align(
+                alignment: Alignment.centerRight,
                 child: FilledButton.icon(
                   onPressed: () {
-                    controller.addTestAlert();
+                    final added = controller.addTestAlert();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('تمت إضافة تنبيه تجريبي إلى السجل.'),
+                      SnackBar(
+                        content: Text(
+                          added
+                              ? 'تمت إضافة تنبيه تجريبي إلى السجل.'
+                              : 'التنبيهات داخل التطبيق متوقفة من الإعدادات.',
+                        ),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -52,21 +139,62 @@ class AlertsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              if (controller.alerts.isEmpty)
-                const _EmptyAlerts()
+              if (visibleAlerts.isEmpty)
+                _EmptyAlerts(
+                  message: hasActiveFilter
+                      ? 'جرّب اختيار فلتر آخر أو راجع حالة التنبيهات.'
+                      : 'سيظهر أي نشاط هنا عندما يتوفر مصدر رصد فعلي.',
+                  title: hasActiveFilter ? 'لا توجد نتائج' : 'لا توجد تنبيهات',
+                )
               else
-                  ...controller.alerts.map(
-                    (alert) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                ...visibleAlerts.map(
+                  (alert) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
                     child: _AlertCard(alert: alert, controller: controller),
-                    ),
                   ),
+                ),
               const SizedBox(height: 6),
               const _SimulationNote(),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  void _selectFilter(AlertFilter filter) {
+    if (_selectedFilter == filter) return;
+    setState(() => _selectedFilter = filter);
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      avatar: Icon(icon, size: 17),
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      labelStyle: TextStyle(
+        color: selected ? AppColors.tealDark : AppColors.muted,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      side: BorderSide(
+        color: selected ? AppColors.teal : const Color(0xFFE5EEEC),
+      ),
     );
   }
 }
@@ -161,12 +289,30 @@ class _AlertCard extends StatelessWidget {
             Expanded(
               child: Text(alert.title, style: Theme.of(context).textTheme.titleMedium),
             ),
-            if (!alert.isRead)
+            if (alert.isSimulation)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.blueSoft,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'محاكاة',
+                  style: TextStyle(
+                    color: AppColors.blue,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            if (!alert.isRead) ...[
+              const SizedBox(width: 7),
               Container(
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(color: style.color, shape: BoxShape.circle),
               ),
+            ],
           ],
         ),
         subtitle: Padding(
@@ -206,7 +352,7 @@ class _AlertCard extends StatelessWidget {
 
   String _relativeTime(DateTime date) {
     final elapsed = DateTime.now().difference(date);
-    if (elapsed.inMinutes < 1) return 'الآن';
+    if (elapsed.isNegative || elapsed.inMinutes < 1) return 'الآن';
     if (elapsed.inMinutes < 60) return 'منذ ${elapsed.inMinutes} دقيقة';
     if (elapsed.inHours < 24) return 'منذ ${elapsed.inHours} ساعة';
     return 'منذ ${elapsed.inDays} يوم';
@@ -228,7 +374,10 @@ class _AlertStyle {
 }
 
 class _EmptyAlerts extends StatelessWidget {
-  const _EmptyAlerts();
+  const _EmptyAlerts({required this.title, required this.message});
+
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -239,9 +388,9 @@ class _EmptyAlerts extends StatelessWidget {
           children: [
             const Icon(Icons.notifications_off_outlined, size: 42, color: AppColors.muted),
             const SizedBox(height: 12),
-            Text('لا توجد تنبيهات', style: Theme.of(context).textTheme.titleMedium),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 5),
-            const Text('سيظهر أي نشاط هنا عندما يتوفر مصدر رصد فعلي.'),
+            Text(message, textAlign: TextAlign.center),
           ],
         ),
       ),

@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../models/security_alert.dart';
 
 class GuardController extends ChangeNotifier {
+  static const maxAlertCount = 50;
+
   GuardController()
       : _alerts = [
           SecurityAlert(
@@ -32,12 +34,11 @@ class GuardController extends ChangeNotifier {
   bool get batteryReminderEnabled => _batteryReminderEnabled;
   List<SecurityAlert> get alerts => List.unmodifiable(_alerts);
   int get unreadCount => _alerts.where((alert) => !alert.isRead).length;
-  int get warningCount => _alerts
-      .where((alert) => alert.severity == AlertSeverity.warning)
-      .length;
-  int get criticalCount => _alerts
-      .where((alert) => alert.severity == AlertSeverity.critical)
-      .length;
+  int get warningCount =>
+      _alerts.where((alert) => alert.severity == AlertSeverity.warning).length;
+  int get criticalCount =>
+      _alerts.where((alert) => alert.severity == AlertSeverity.critical).length;
+  int get simulationCount => _alerts.where((alert) => alert.isSimulation).length;
 
   SecurityAlert? get latestAlert => _alerts.isEmpty ? null : _alerts.first;
 
@@ -79,7 +80,11 @@ class GuardController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addTestAlert() {
+  /// Adds a local simulation only when in-app notifications are enabled.
+  /// Returns false when the setting intentionally blocks the simulation.
+  bool addTestAlert() {
+    if (!_notificationsEnabled) return false;
+
     _alerts.insert(
       0,
       SecurityAlert(
@@ -90,6 +95,17 @@ class GuardController extends ChangeNotifier {
         isSimulation: true,
       ),
     );
+    if (_alerts.length > maxAlertCount) {
+      _alerts.removeLast();
+    }
+    notifyListeners();
+    return true;
+  }
+
+  void clearSimulationAlerts() {
+    final hadSimulations = _alerts.any((alert) => alert.isSimulation);
+    if (!hadSimulations) return;
+    _alerts.removeWhere((alert) => alert.isSimulation);
     notifyListeners();
   }
 }

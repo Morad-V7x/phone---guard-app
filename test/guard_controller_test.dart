@@ -26,15 +26,52 @@ void main() {
       controller.dispose();
     });
 
+    test('does not add a test alert when in-app notifications are disabled', () {
+      final controller = GuardController();
+      final initialCount = controller.alerts.length;
+
+      controller.setNotificationsEnabled(false);
+
+      expect(controller.addTestAlert(), isFalse);
+      expect(controller.alerts.length, initialCount);
+
+      controller.dispose();
+    });
+
     test('adds a clearly marked simulated alert', () {
       final controller = GuardController();
       final initialCount = controller.alerts.length;
 
-      controller.addTestAlert();
+      expect(controller.addTestAlert(), isTrue);
 
       expect(controller.alerts.length, initialCount + 1);
       expect(controller.alerts.first.isSimulation, isTrue);
       expect(controller.alerts.first.severity, AlertSeverity.critical);
+
+      controller.dispose();
+    });
+
+    test('keeps the alert log within its configured limit', () {
+      final controller = GuardController();
+
+      for (var index = 0; index < GuardController.maxAlertCount + 10; index++) {
+        controller.addTestAlert();
+      }
+
+      expect(controller.alerts.length, GuardController.maxAlertCount);
+      expect(controller.alerts.first.isSimulation, isTrue);
+
+      controller.dispose();
+    });
+
+    test('clears only simulated alerts', () {
+      final controller = GuardController();
+
+      controller.addTestAlert();
+      controller.clearSimulationAlerts();
+
+      expect(controller.alerts, hasLength(2));
+      expect(controller.alerts.every((alert) => !alert.isSimulation), isTrue);
 
       controller.dispose();
     });
