@@ -211,13 +211,13 @@ class _RecentActivityCard extends StatelessWidget {
     if (alert == null) {
       return const Card(
         child: ListTile(
-          leading: const CircleAvatar(
+          leading: CircleAvatar(
             backgroundColor: AppColors.mint,
             foregroundColor: AppColors.tealDark,
             child: Icon(Icons.check_rounded),
           ),
-          title: const Text('لا يوجد نشاط بعد'),
-          subtitle: const Text('ستظهر آخر المستجدات هنا عند توفرها.'),
+          title: Text('لا يوجد نشاط بعد'),
+          subtitle: Text('ستظهر آخر المستجدات هنا عند توفرها.'),
         ),
       );
     }
