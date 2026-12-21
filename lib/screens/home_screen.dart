@@ -209,7 +209,7 @@ class _RecentActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final alert = controller.latestAlert;
     if (alert == null) {
-      return Card(
+      return const Card(
         child: ListTile(
           leading: const CircleAvatar(
             backgroundColor: AppColors.mint,
