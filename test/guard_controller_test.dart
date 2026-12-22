@@ -38,6 +38,20 @@ void main() {
       controller.dispose();
     });
 
+    test('does not add a test alert when guard is disabled', () {
+      final controller = GuardController();
+      final initialCount = controller.alerts.length;
+
+      controller.setGuardEnabled(false);
+
+      expect(controller.canAddTestAlert, isFalse);
+      expect(controller.addTestAlert(), isFalse);
+      expect(controller.alerts.length, initialCount);
+      expect(controller.testAlertBlockReason, contains('الحراسة'));
+
+      controller.dispose();
+    });
+
     test('adds a clearly marked simulated alert', () {
       final controller = GuardController();
       final initialCount = controller.alerts.length;

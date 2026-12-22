@@ -128,7 +128,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                         content: Text(
                           added
                               ? 'تمت إضافة تنبيه تجريبي إلى السجل.'
-                              : 'التنبيهات داخل التطبيق متوقفة من الإعدادات.',
+                              : controller.testAlertBlockReason,
                         ),
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -138,6 +138,19 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   label: const Text('اختبار تنبيه مشبوه'),
                 ),
               ),
+              if (!controller.canAddTestAlert)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      controller.testAlertBlockReason,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppColors.amber,
+                          ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 16),
               if (visibleAlerts.isEmpty)
                 _EmptyAlerts(

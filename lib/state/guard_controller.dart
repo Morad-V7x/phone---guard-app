@@ -39,6 +39,13 @@ class GuardController extends ChangeNotifier {
   int get criticalCount =>
       _alerts.where((alert) => alert.severity == AlertSeverity.critical).length;
   int get simulationCount => _alerts.where((alert) => alert.isSimulation).length;
+  bool get canAddTestAlert => _isGuardEnabled && _notificationsEnabled;
+
+  String get testAlertBlockReason {
+    if (!_isGuardEnabled) return 'فعّل الحراسة أولاً حتى تختبر التنبيه.';
+    if (!_notificationsEnabled) return 'فعّل إشعارات التطبيق حتى تختبر التنبيه.';
+    return '';
+  }
 
   SecurityAlert? get latestAlert => _alerts.isEmpty ? null : _alerts.first;
 
@@ -80,10 +87,10 @@ class GuardController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Adds a local simulation only when in-app notifications are enabled.
-  /// Returns false when the setting intentionally blocks the simulation.
+  /// Adds a local simulation only when guard and in-app notifications are enabled.
+  /// Returns false when either setting intentionally blocks the simulation.
   bool addTestAlert() {
-    if (!_notificationsEnabled) return false;
+    if (!canAddTestAlert) return false;
 
     _alerts.insert(
       0,
